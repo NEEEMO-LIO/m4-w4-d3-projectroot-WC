@@ -1,162 +1,127 @@
 <script setup>
-import { ref } from "vue";
-import axios from "axios";
+import { RouterLink, RouterView, useRoute } from "vue-router";
 
-const apiBase =
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:5050";
-
-const loading = ref(false);
-const result = ref("");
-const error = ref("");
-
-async function pingApi() {
-  loading.value = true;
-  result.value = "";
-  error.value = "";
-
-  try {
-    const res = await axios.get(`${apiBase}/api/health`, {
-      withCredentials: true
-    });
-    result.value = JSON.stringify(res.data, null, 2);
-  } catch (e) {
-    error.value =
-      e?.response?.data
-        ? JSON.stringify(e.response.data, null, 2)
-        : (e?.message || "Unknown error");
-  } finally {
-    loading.value = false;
-  }
-}
+const route = useRoute();
 </script>
 
 <template>
-  <main class="page">
-    <header class="header">
-      <h1 class="title">StageCraft Hub — Project 2</h1>
-      <p class="subtitle">
-        Client (Vue SPA) ↔ Server (Express API) connection test
-      </p>
+  <div class="layout">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">SC</div>
+        <div class="brand-text">
+          <div class="title">StageCraft Hub</div>
+          <div class="subtitle">Project 2 — Vue SPA</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <RouterLink to="/" class="link" :class="{ active: route.path === '/' }">Home</RouterLink>
+        <RouterLink to="/blog" class="link" :class="{ active: route.path.startsWith('/blog') }">Blog</RouterLink>
+        <RouterLink to="/login" class="link" :class="{ active: route.path.startsWith('/login') }">Login</RouterLink>
+        <RouterLink to="/signup" class="link" :class="{ active: route.path.startsWith('/signup') }">Signup</RouterLink>
+        <RouterLink to="/contact" class="link" :class="{ active: route.path.startsWith('/contact') }">Contact</RouterLink>
+      </nav>
     </header>
 
-    <section class="card">
-      <div class="row">
-        <button class="btn" @click="pingApi" :disabled="loading">
-          {{ loading ? "Pinging..." : "Ping /api/health" }}
-        </button>
+    <main class="main">
+      <RouterView />
+    </main>
 
-        <span class="hint">
-          API Base: <code>{{ apiBase }}</code>
-        </span>
-      </div>
-
-      <div v-if="result" class="output ok">
-        <h3>Response</h3>
-        <pre>{{ result }}</pre>
-      </div>
-
-      <div v-if="error" class="output bad">
-        <h3>Error</h3>
-        <pre>{{ error }}</pre>
-      </div>
-    </section>
-  </main>
+    <footer class="footer">
+      <span>© {{ new Date().getFullYear() }} StageCraft Hub</span>
+    </footer>
+  </div>
 </template>
 
 <style scoped>
-.page {
+.layout {
   min-height: 100vh;
-  padding: 24px;
-  display: grid;
-  place-items: start center;
   background: #f6f6f6;
   color: #111;
   font-family: Arial, Helvetica, sans-serif;
 }
 
-.header {
-  width: min(920px, 100%);
-  margin-bottom: 16px;
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid #e9e9e9;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
 
-.title {
-  margin: 0 0 6px 0;
-  font-size: 28px;
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 1px solid #111;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
   letter-spacing: 0.5px;
 }
 
-.subtitle {
-  margin: 0;
-  opacity: 0.75;
+.brand-text .title {
+  font-weight: 800;
+  letter-spacing: 0.3px;
 }
-
-.card {
-  width: min(920px, 100%);
-  background: #fff;
-  border: 1px solid #e6e6e6;
-  border-radius: 14px;
-  padding: 16px;
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.06);
-}
-
-.row {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.btn {
-  border: 1px solid #111;
-  background: transparent;
-  padding: 10px 14px;
-  border-radius: 10px;
-  cursor: pointer;
-  font-weight: 600;
-}
-
-.btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.hint {
+.brand-text .subtitle {
   opacity: 0.7;
+  font-size: 12px;
+  margin-top: 2px;
 }
 
-code {
-  background: #f0f0f0;
-  padding: 2px 6px;
-  border-radius: 6px;
+.nav {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
 }
 
-.output {
-  margin-top: 14px;
-  border-radius: 12px;
-  padding: 12px;
-  border: 1px solid #e6e6e6;
+.link {
+  text-decoration: none;
+  color: #111;
+  border: 1px solid transparent;
+  padding: 8px 10px;
+  border-radius: 10px;
+  opacity: 0.85;
 }
 
-.output h3 {
-  margin: 0 0 8px 0;
-  font-size: 14px;
-  letter-spacing: 0.4px;
-  opacity: 0.8;
+.link:hover {
+  border-color: #ddd;
+  background: #fff;
 }
 
-.output pre {
-  margin: 0;
-  white-space: pre-wrap;
-  word-break: break-word;
-  font-size: 13px;
-  line-height: 1.4;
+.link.active {
+  border-color: #111;
+  background: #fff;
+  opacity: 1;
+  font-weight: 700;
 }
 
-.ok {
-  background: #f7fff7;
+.main {
+  width: min(980px, 100%);
+  margin: 0 auto;
+  padding: 22px 18px 40px;
 }
 
-.bad {
-  background: #fff7f7;
+.footer {
+  border-top: 1px solid #e9e9e9;
+  padding: 18px;
+  text-align: center;
+  opacity: 0.65;
+  font-size: 12px;
 }
 </style>
